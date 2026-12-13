@@ -1,8 +1,10 @@
 import { User } from 'lucide-react';
 
 const skillCategories = [
-  { title: "Languages", skills: ["C", "C++", "CSS", "HTML", "JavaScript", "TypeScript", "Python", "Java", "Go"] },
-  { title: "Technologies & Frameworks", skills: ["Flask", "Git", "Google Cloud", "Linux", "MySQL", "PyQt6", "Pydub", "React", "Tailwind CSS", "FastAPI", "Docker", "Elasticsearch", "CrewAI"] },
+  { title: "Languages & Web", skills: ["Python", "Java", "TypeScript", "JavaScript", "C", "C++", "Go", "HTML", "CSS"] },
+  { title: "Frameworks & Libraries", skills: ["React", "Spring Boot", "Flask", "FastAPI", "Tailwind CSS", "MUI", "PyQt6", "Pydub", "CrewAI"] },
+  { title: "Cloud & Tools", skills: ["AWS (Amazon Bedrock, Amazon EKS)", "Google Cloud", "Docker", "Spinnaker", "Git", "Linux"] },
+  { title: "Databases & Search", skills: ["MySQL", "SQLite", "MongoDB", "Elasticsearch"] },
 ];
 
 const Skills = () => {
@@ -34,6 +36,9 @@ const Skills = () => {
             </div>
             <div className="education-awards">
               <strong>Awards:</strong> Dean's List, Remarkable Futures Scholarship
+            </div>
+            <div className="education-awards">
+              <strong>Coursework:</strong> Data Structures, Software Design, Systems Programming, Machine Organization, Computer Design, Languages and Automata, Programming Language Design and Implementation
             </div>
           </div>
         </div>

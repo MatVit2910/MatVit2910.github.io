@@ -7,21 +7,21 @@ const experiences = [
     date: "June 2026 - August 2026",
     location: "Chicago, IL",
     description: [
-      "Developed a multi-agent observability system using Python and Amazon Bedrock, designing an orchestrator architecture that intelligently routes complex system queries to specialized sub-agents.",
-      "Integrated Model Context Protocol (MCP) to connect deployed agents with enterprise telemetry and version control systems.",
-      "Deployed the containerized application to Amazon EKS using Spinnaker, implementing standard unit tests to verify core agent logic.",
-      "Won 1st Place at the JPMC Global Hackathon (Chicago), and concurrently developed a full-stack web app (React, Java/Spring Boot) during an AI Challenge initiative focused on the effective leverage and proper use of AI tools."
+      "Built a multi-agent observability system in Python on Amazon Bedrock and designed the orchestrator that routed queries to specialized agents.",
+      "Connected AI agents to enterprise telemetry and version control via Model Context Protocol (MCP).",
+      "Deployed the containerized app to Amazon EKS via Spinnaker and unit-tested core agent logic.",
+      "Won first place at the JPMorgan Chase Global Hackathon in Chicago.",
+      "Built a full-stack web app with React and Spring Boot (Java) for the JPMorgan Chase AI Challenge."
     ]
   },
   {
-    company: "AbbVie",
+    company: "Tech In Residence - AbbVie",
     role: "SWE Student Participant",
     date: "January 2026 - May 2026",
     location: "Chicago, IL",
     description: [
-      "Engineered a multi-agent AI system to automate the generation of complex competitive intelligence reports, significantly reducing manual analysis time.",
-      "Partnered with corporate stakeholders to identify system requirements, interview subject matter experts, and translate high-level business needs into technical objectives.",
-      "Presented project milestones and insights to diverse teams, ensuring technical concepts are accessible and actionable for non-technical leadership."
+      "Built a multi-agent AI system to automate competitive intelligence reports and reduce manual analysis.",
+      "Interviewed subject matter experts, defined technical requirements, and briefed non-technical leaders."
     ]
   },
   {
@@ -30,10 +30,9 @@ const experiences = [
     date: "June 2025 - August 2025",
     location: "New York, NY - Remote",
     description: [
-      "Collaborated in Agile teams of 5 to design, build, and test full-stack applications.",
-      "Managed development workflow using SCRUM-like sprints and Kanban boards.",
-      "Developed BookKeep, a full-stack web app that helps users track reading goals and discover books, using Flask, SQLite, React, and APIs like Open Library and ZenQuotes.",
-      "Implemented RESTful API endpoints and database schemas to support user authentication, data persistence, and real-time content updates."
+      "Developed BookKeep, a reading tracker with book discovery, using React, Flask, SQLite, and Open Library.",
+      "Built REST endpoints and database schemas for authentication, data storage, and content updates.",
+      "Worked in five-person Agile teams using Scrum-style sprints and Kanban boards."
     ]
   },
   {
@@ -42,10 +41,8 @@ const experiences = [
     date: "June 2024 - August 2024",
     location: "Chicago, IL",
     description: [
-      "Developed a Python desktop app with PyQt6 to help faculty capture, structure, and retrieve institutional knowledge.",
-      "Integrated Google Cloud Speech and Pydub for high-accuracy audio-to-text transcription.",
-      "Leveraged Gemini and Groq LLMs to generate context-aware summaries and knowledge bases.",
-      "Collaborated with professors to gather feedback and iterated on the design to enhance usability and functionality."
+      "Created a Python desktop app with PyQt6 to help faculty capture and retrieve institutional knowledge, refining the design with their feedback.",
+      "Integrated Google Cloud Speech and Pydub for transcription, then used Gemini and Groq to generate summaries and knowledge bases."
     ]
   }
 ];
