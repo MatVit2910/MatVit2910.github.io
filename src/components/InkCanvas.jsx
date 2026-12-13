@@ -43,21 +43,25 @@ const InkCanvas = ({ isHome }) => {
         this.vx = Math.cos(angle) * speed;
         this.vy = Math.sin(angle) * speed;
 
-        this.length = Math.random() * 25 + 10;
-        this.thickness = Math.random() * 4 + 1;
+        this.size = Math.random() * 10 + 4;
         this.opacity = Math.random() * 0.8 + 0.2;
         this.decay = Math.random() * 0.03 + 0.01;
 
-        this.type = Math.random() < 0.7 ? 0 : 1;
-
+        // Teardrop outline: round bottom, pointed top (in local space)
         this.blobPoints = [];
-        if (this.type === 1) {
-          const numPoints = Math.floor(Math.random() * 6) + 4;
-          for (let i = 0; i < numPoints; i++) {
-            const a = (i / numPoints) * Math.PI * 2;
-            const r = Math.random() * 12 + 3;
-            this.blobPoints.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
+        const numPoints = 16;
+        for (let i = 0; i < numPoints; i++) {
+          const t = i / numPoints;
+          const a = t * Math.PI * 2;
+          let r;
+          if (a <= Math.PI) {
+            r = this.size; // bottom half: round
+          } else {
+            // top half: taper to a point at the tip
+            const u = (a - Math.PI) / Math.PI;
+            r = this.size * Math.pow(Math.cos((u * Math.PI) / 2), 0.8);
           }
+          this.blobPoints.push({ x: Math.cos(a) * r, y: Math.sin(a) * r });
         }
       }
 
@@ -73,23 +77,16 @@ const InkCanvas = ({ isHome }) => {
         if (this.opacity <= 0) return;
         c.save();
         c.translate(this.x, this.y);
+        // Rotate so the pointed tip trails behind the direction of travel
+        c.rotate(Math.atan2(this.vy, this.vx) + Math.PI / 2);
         c.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
-
-        if (this.type === 0) {
-          const angle = Math.atan2(this.vy, this.vx);
-          c.rotate(angle);
-          c.beginPath();
-          c.ellipse(0, 0, this.length, this.thickness, 0, 0, Math.PI * 2);
-          c.fill();
-        } else {
-          c.beginPath();
-          this.blobPoints.forEach((p, i) => {
-            if (i === 0) c.moveTo(p.x, p.y);
-            else c.lineTo(p.x, p.y);
-          });
-          c.closePath();
-          c.fill();
-        }
+        c.beginPath();
+        this.blobPoints.forEach((p, i) => {
+          if (i === 0) c.moveTo(p.x, p.y);
+          else c.lineTo(p.x, p.y);
+        });
+        c.closePath();
+        c.fill();
         c.restore();
       }
     }
@@ -251,9 +248,7 @@ const InkCanvas = ({ isHome }) => {
       const textY = cat.y + yOffset;
       for (let i = 0; i < 14; i++) {
         const drop = new InkDrop(cat.x, textY, 0, 0);
-        drop.type = 0;
-        drop.length = Math.random() * 4 + 2;
-        drop.thickness = Math.random() * 1 + 0.5;
+        drop.size = Math.random() * 4 + 2;
         drop.opacity = 1;
         drop.vx *= 1.8;
         drop.vy *= 1.8;

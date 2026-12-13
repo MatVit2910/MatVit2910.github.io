@@ -460,6 +460,17 @@ a:hover, button:hover {
   margin-right: auto;
   margin-left: 0;
   text-align: left;
+  /* Keep the hero text clear of the ink-droplet canvas on the right */
+  pointer-events: none;
+}
+
+/* Re-enable interaction only for the actual text and buttons */
+.hero-content h1,
+.hero-content h2,
+.hero-content p,
+.hero-content a,
+.hero-content .btn {
+  pointer-events: auto;
 }
 
 .hero-name {
