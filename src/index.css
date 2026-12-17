@@ -35,6 +35,8 @@ body {
   position: relative;
   min-height: 100vh;
   min-height: 100dvh; /* dvh excludes the mobile address bar; vh kept as fallback */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 /* Base styles and transitions */
