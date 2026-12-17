@@ -24,6 +24,8 @@ const InkCanvas = ({ isHome }) => {
     
     const getBaseX = () => isHomeRef.current ? (width < 768 ? width * 0.5 : width * 0.75) : width * 0.5;
     const getBaseY = () => isHomeRef.current ? (width < 768 ? height * 0.72 : height / 2) : height / 2;
+    // Cat grows on larger viewports so big screens don't feel empty
+    const getCatScale = () => width < 768 ? 1 : Math.min(1.8, Math.max(1, Math.min(width, height) / 700));
 
     const initialBaseX = getBaseX();
     let mouseX = initialBaseX;
@@ -101,8 +103,9 @@ const InkCanvas = ({ isHome }) => {
       constructor() {
         this.x = initialBaseX;
         this.y = height / 2;
+        this.scale = getCatScale();
         this.pawX = this.x;
-        this.pawY = this.y + 80;
+        this.pawY = this.y + 80 * this.scale;
         this.isSwiping = false;
         this.swipeProgress = 0;
         this.targetX = 0;
@@ -140,14 +143,18 @@ const InkCanvas = ({ isHome }) => {
             this.pawY = this.y + (this.targetY - this.y) * ease;
           }
         } else {
-          this.pawX += (this.x - 55 - this.pawX) * 0.1;
-          this.pawY += (this.y + 80 - this.pawY) * 0.1;
+          this.pawX += (this.x - 55 * this.scale - this.pawX) * 0.1;
+          this.pawY += (this.y + 80 * this.scale - this.pawY) * 0.1;
         }
       }
 
       draw(c) {
         c.save();
-        
+        // Scale the whole cat around its anchor point
+        c.translate(this.x, this.y);
+        c.scale(this.scale, this.scale);
+        c.translate(-this.x, -this.y);
+
         c.fillStyle = '#ffffff';
         c.strokeStyle = '#ffffff';
 
@@ -225,6 +232,8 @@ const InkCanvas = ({ isHome }) => {
     }
 
     const cat = new InkCat();
+    // Constant gap below the cat's visual bottom so the hint never drifts with viewport size
+    const hintOffset = () => 195 * cat.scale + 24;
 
     const handleMouseMove = (e) => {
       mouseX = e.clientX;
@@ -247,8 +256,7 @@ const InkCanvas = ({ isHome }) => {
       innerText.classList.add('droplet-burst-animation');
       setTimeout(() => setHasClicked(true), 350);
       
-      const yOffset = width < 768 ? 200 : height * 0.35;
-      const textY = cat.y + yOffset;
+      const textY = cat.y + hintOffset();
       for (let i = 0; i < 30; i++) {
         const drop = new InkDrop(cat.x, textY, 0, 0);
         drop.size = Math.random() * 3 + 1.5;
@@ -279,6 +287,7 @@ const InkCanvas = ({ isHome }) => {
     const handleResize = () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      cat.scale = getCatScale();
       cat.x = getBaseX();
       cat.y = getBaseY();
     };
@@ -303,9 +312,8 @@ const InkCanvas = ({ isHome }) => {
       });
       
       if (hintRef.current) {
-        const yOffset = width < 768 ? 200 : height * 0.35;
         hintRef.current.style.left = `${cat.x}px`;
-        hintRef.current.style.top = `${cat.y + yOffset}px`;
+        hintRef.current.style.top = `${Math.min(cat.y + hintOffset(), height - 20)}px`;
       }
       
       animationFrameId = requestAnimationFrame(animate);
