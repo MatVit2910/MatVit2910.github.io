@@ -34,6 +34,7 @@ body {
   overflow-x: hidden;
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh; /* dvh excludes the mobile address bar; vh kept as fallback */
 }
 
 /* Base styles and transitions */
@@ -118,6 +119,7 @@ a:hover, button:hover {
 .content-section {
   padding: 8rem 0 4rem 0;
   min-height: calc(100vh - 80px); /* Account for navbar and footer */
+  min-height: calc(100dvh - 80px);
 }
 
 /* Navbar container and link adjustments */
@@ -302,19 +304,23 @@ a:hover, button:hover {
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   background: rgba(5, 5, 5, 0.96);
+  -webkit-backdrop-filter: blur(15px);
   backdrop-filter: blur(15px);
   z-index: 1000;
   display: flex;
   justify-content: center;
   align-items: center;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
 }
 
 .mobile-menu-overlay.open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -446,6 +452,7 @@ a:hover, button:hover {
   align-items: center;
   justify-content: flex-start;
   min-height: calc(100vh - 12rem);
+  min-height: calc(100dvh - 12rem);
   border-bottom: none;
 }
 
@@ -709,7 +716,14 @@ a:hover, button:hover {
 @media (max-width: 768px) {
   .container { padding: 0 1.25rem; }
   .hidden-mobile { display: none; }
-  .mobile-menu-btn { display: block; }
+  /* Give the hamburger a comfortable 44px tap target on touch devices */
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
 
   .hero-section {
     padding-bottom: 35vh;

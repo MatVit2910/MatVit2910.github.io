@@ -34,8 +34,10 @@ const Navbar = ({ currentTab, setCurrentTab }) => {
         </div>
         
         {/* Mobile Hamburger Icon */}
-        <button 
-          className="mobile-menu-btn hamburger-btn" 
+        <button
+          className="mobile-menu-btn hamburger-btn"
+          aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMobileMenuOpen}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
           {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}

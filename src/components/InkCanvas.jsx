@@ -5,6 +5,8 @@ const InkCanvas = ({ isHome }) => {
   const hintRef = useRef(null);
   const isHomeRef = useRef(isHome);
   const [hasClicked, setHasClicked] = useState(false);
+  // Touch/coarse-pointer devices get "Tap" instead of "Click" in the hint text.
+  const [isTouchDevice] = useState(() => window.matchMedia('(pointer: coarse)').matches);
 
   useEffect(() => {
     isHomeRef.current = isHome;
@@ -43,7 +45,7 @@ const InkCanvas = ({ isHome }) => {
         this.vx = Math.cos(angle) * speed;
         this.vy = Math.sin(angle) * speed;
 
-        this.size = Math.random() * 10 + 4;
+        this.size = Math.random() * 5 + 2;
         this.opacity = Math.random() * 0.8 + 0.2;
         this.decay = Math.random() * 0.03 + 0.01;
 
@@ -93,6 +95,7 @@ const InkCanvas = ({ isHome }) => {
 
     let particles = [];
     let time = 0;
+    let lastTouchTime = 0;
 
     class InkCat {
       constructor() {
@@ -127,7 +130,7 @@ const InkCanvas = ({ isHome }) => {
             this.isSwiping = false;
             const dx = this.targetX - this.pawX;
             const dy = this.targetY - this.pawY;
-            for (let i = 0; i < 25; i++) {
+            for (let i = 0; i < 60; i++) {
               particles.push(new InkDrop(this.targetX, this.targetY, dx, dy));
             }
           } else {
@@ -246,9 +249,9 @@ const InkCanvas = ({ isHome }) => {
       
       const yOffset = width < 768 ? 200 : height * 0.35;
       const textY = cat.y + yOffset;
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 30; i++) {
         const drop = new InkDrop(cat.x, textY, 0, 0);
-        drop.size = Math.random() * 4 + 2;
+        drop.size = Math.random() * 3 + 1.5;
         drop.opacity = 1;
         drop.vx *= 1.8;
         drop.vy *= 1.8;
@@ -258,11 +261,15 @@ const InkCanvas = ({ isHome }) => {
     };
 
     const handleClick = (e) => {
+      // On touch devices a tap fires touchstart and then a synthetic click;
+      // skip the click so the swipe isn't triggered twice.
+      if (Date.now() - lastTouchTime < 500) return;
       cat.swipe(e.clientX, e.clientY);
       burstHintText();
     };
 
     const handleTouchStart = (e) => {
+      lastTouchTime = Date.now();
       if (e.touches.length > 0) {
         cat.swipe(e.touches[0].clientX, e.touches[0].clientY);
         burstHintText();
@@ -345,7 +352,7 @@ const InkCanvas = ({ isHome }) => {
             fontSize: 'clamp(0.8rem, 2vw, 1rem)',
             whiteSpace: 'nowrap'
           }}>
-            [ Click anywhere to interact ]
+            {isTouchDevice ? '[ Tap anywhere to interact ]' : '[ Click anywhere to interact ]'}
           </div>
         </div>
       )}
