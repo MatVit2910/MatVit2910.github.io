@@ -604,31 +604,6 @@ a:hover, button:hover {
   gap: 0.6rem;
 }
 
-.education-degree {
-  font-size: 1.15rem;
-  color: var(--text-primary);
-  font-family: var(--font-heading);
-  font-weight: 700;
-}
-
-.education-detail {
-  color: var(--text-secondary);
-  margin-bottom: 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-}
-
-.education-gpa {
-  margin-bottom: 0.5rem;
-  color: var(--text-primary);
-}
-
-.education-awards {
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-  line-height: 1.5;
-}
-
 /* ===== Tooltip ===== */
 
 .tooltip-wrapper {

@@ -11,7 +11,7 @@ const Skills = () => {
   return (
     <section className="container section">
       <h2 className="section-title">
-        <User className="section-icon" /> Skills & Education
+        <User className="section-icon" /> Skills
       </h2>
 
       <div className="card-grid">
@@ -25,23 +25,6 @@ const Skills = () => {
             </div>
           </div>
         ))}
-
-        <div className="sketch-panel">
-          <h3 className="skill-panel-title">Education</h3>
-          <div>
-            <h4 className="education-degree">University of Illinois Chicago</h4>
-            <p className="education-detail">B.S. in Computer Science • May 2027</p>
-            <div className="flex items-center gap-2 education-gpa">
-              <strong>GPA:</strong> <span className="mono-text">4.0 / 4.0</span>
-            </div>
-            <div className="education-awards">
-              <strong>Awards:</strong> Dean's List, Remarkable Futures Scholarship
-            </div>
-            <div className="education-awards">
-              <strong>Coursework:</strong> Data Structures, Software Design, Systems Programming, Machine Organization, Computer Design, Languages and Automata, Programming Language Design and Implementation
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
