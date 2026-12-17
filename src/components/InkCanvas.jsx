@@ -19,8 +19,22 @@ const InkCanvas = ({ isHome }) => {
     if (!ctx) return;
 
     let animationFrameId;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    // Size the backing store to the device pixel ratio so the ink stays crisp
+    // on high-DPI screens; all drawing math stays in CSS pixels.
+    const applyCanvasSize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    applyCanvasSize();
     
     const getBaseX = () => isHomeRef.current ? (width < 768 ? width * 0.5 : width * 0.75) : width * 0.5;
     const getBaseY = () => isHomeRef.current ? (width < 768 ? height * 0.72 : height / 2) : height / 2;
@@ -69,12 +83,13 @@ const InkCanvas = ({ isHome }) => {
         }
       }
 
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        this.vx *= 0.85;
-        this.vy *= 0.85;
-        this.opacity -= this.decay;
+      update(dt) {
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        const drag = Math.pow(0.85, dt);
+        this.vx *= drag;
+        this.vy *= drag;
+        this.opacity -= this.decay * dt;
       }
 
       draw(c) {
@@ -99,13 +114,22 @@ const InkCanvas = ({ isHome }) => {
     let time = 0;
     let lastTouchTime = 0;
 
+    // Cat geometry in unscaled px, anchored at (cat.x, cat.y). Shared by
+    // draw(), the paw rest position and the hint offset so they stay in sync.
+    const CAT = {
+      bodyY: 90,         // body ellipse centre offset below the anchor
+      bodyRadiusY: 105,  // bodyY + bodyRadiusY is the cat's visual bottom
+      pawRestX: -55,
+      pawRestY: 80,
+    };
+
     class InkCat {
       constructor() {
         this.x = initialBaseX;
         this.y = height / 2;
         this.scale = getCatScale();
         this.pawX = this.x;
-        this.pawY = this.y + 80 * this.scale;
+        this.pawY = this.y + CAT.pawRestY * this.scale;
         this.isSwiping = false;
         this.swipeProgress = 0;
         this.targetX = 0;
@@ -119,16 +143,18 @@ const InkCanvas = ({ isHome }) => {
         this.targetY = ty;
       }
 
-      update() {
+      update(dt) {
         const baseX = getBaseX();
         const baseY = getBaseY();
         const targetBodyX = baseX + (mouseX - baseX) * 0.04;
         const targetBodyY = baseY + (mouseY - baseY) * 0.04;
-        this.x += (targetBodyX - this.x) * 0.05;
-        this.y += (targetBodyY - this.y) * 0.05;
+        // Per-frame lerp factors converted to be frame-rate independent
+        const follow = (k) => 1 - Math.pow(1 - k, dt);
+        this.x += (targetBodyX - this.x) * follow(0.05);
+        this.y += (targetBodyY - this.y) * follow(0.05);
 
         if (this.isSwiping) {
-          this.swipeProgress += 0.07;
+          this.swipeProgress += 0.07 * dt;
           if (this.swipeProgress >= 1) {
             this.isSwiping = false;
             const dx = this.targetX - this.pawX;
@@ -143,8 +169,8 @@ const InkCanvas = ({ isHome }) => {
             this.pawY = this.y + (this.targetY - this.y) * ease;
           }
         } else {
-          this.pawX += (this.x - 55 * this.scale - this.pawX) * 0.1;
-          this.pawY += (this.y + 80 * this.scale - this.pawY) * 0.1;
+          this.pawX += (this.x + CAT.pawRestX * this.scale - this.pawX) * follow(0.1);
+          this.pawY += (this.y + CAT.pawRestY * this.scale - this.pawY) * follow(0.1);
         }
       }
 
@@ -164,7 +190,7 @@ const InkCanvas = ({ isHome }) => {
         const dist = Math.min(Math.hypot(dx, dy), 12);
 
         c.beginPath();
-        c.ellipse(this.x, this.y + 90, 65, 105, 0, 0, Math.PI * 2);
+        c.ellipse(this.x, this.y + CAT.bodyY, 65, CAT.bodyRadiusY, 0, 0, Math.PI * 2);
         c.fill();
 
         c.beginPath();
@@ -233,7 +259,7 @@ const InkCanvas = ({ isHome }) => {
 
     const cat = new InkCat();
     // Constant gap below the cat's visual bottom so the hint never drifts with viewport size
-    const hintOffset = () => 195 * cat.scale + 24;
+    const hintOffset = () => (CAT.bodyY + CAT.bodyRadiusY) * cat.scale + 24;
 
     const handleMouseMove = (e) => {
       mouseX = e.clientX;
@@ -285,8 +311,7 @@ const InkCanvas = ({ isHome }) => {
     };
 
     const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      applyCanvasSize();
       cat.scale = getCatScale();
       cat.x = getBaseX();
       cat.y = getBaseY();
@@ -298,16 +323,22 @@ const InkCanvas = ({ isHome }) => {
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('resize', handleResize);
 
-    const animate = () => {
-      time++;
+    let lastFrameTime = performance.now();
+
+    const animate = (now = performance.now()) => {
+      // Elapsed time in 60fps frame units (clamped) so motion is identical on
+      // 60Hz and 120Hz displays and survives tab switches
+      const dt = Math.min(Math.max((now - lastFrameTime) / (1000 / 60), 0), 3);
+      lastFrameTime = now;
+      time += dt;
       ctx.clearRect(0, 0, width, height);
 
-      cat.update();
+      cat.update(dt);
       cat.draw(ctx);
 
       particles = particles.filter(p => p.opacity > 0);
       particles.forEach(p => {
-        p.update();
+        p.update(dt);
         p.draw(ctx);
       });
       
@@ -319,7 +350,7 @@ const InkCanvas = ({ isHome }) => {
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    animate();
+    animationFrameId = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
@@ -339,8 +370,6 @@ const InkCanvas = ({ isHome }) => {
           position: 'fixed',
           top: 0,
           left: 0,
-          width: '100vw',
-          height: '100vh',
           zIndex: -1,
           pointerEvents: isHome ? 'auto' : 'none',
           opacity: isHome ? 0.9 : 0.08,
