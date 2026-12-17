@@ -35,9 +35,25 @@ const InkCanvas = ({ isHome }) => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     applyCanvasSize();
-    
+
+    // Cat geometry in unscaled px, anchored at (cat.x, cat.y). Shared by
+    // draw(), the paw rest position and the hint offset so they stay in sync.
+    const CAT = {
+      bodyY: 90,         // body ellipse centre offset below the anchor
+      bodyRadiusY: 105,  // bodyY + bodyRadiusY is the cat's visual bottom
+      pawRestX: -55,
+      pawRestY: 80,
+      // Vertical midpoint of the drawn cat (ear tip -75 to body bottom 195),
+      // used to center its visual mass rather than the anchor point
+      visualCenterY: 60,
+    };
+
     const getBaseX = () => isHomeRef.current ? (width < 768 ? width * 0.5 : width * 0.75) : width * 0.5;
-    const getBaseY = () => isHomeRef.current ? (width < 768 ? height * 0.72 : height / 2) : height / 2;
+    // Center the cat's visual mass (not its anchor); mobile keeps the
+    // low peek position between the paragraph and the buttons
+    const getBaseY = () => (isHomeRef.current && width < 768)
+      ? height * 0.72
+      : height / 2 - CAT.visualCenterY * getCatScale();
     // Cat grows on larger viewports so big screens don't feel empty
     const getCatScale = () => width < 768 ? 1 : Math.min(1.8, Math.max(1, Math.min(width, height) / 700));
 
@@ -114,19 +130,10 @@ const InkCanvas = ({ isHome }) => {
     let time = 0;
     let lastTouchTime = 0;
 
-    // Cat geometry in unscaled px, anchored at (cat.x, cat.y). Shared by
-    // draw(), the paw rest position and the hint offset so they stay in sync.
-    const CAT = {
-      bodyY: 90,         // body ellipse centre offset below the anchor
-      bodyRadiusY: 105,  // bodyY + bodyRadiusY is the cat's visual bottom
-      pawRestX: -55,
-      pawRestY: 80,
-    };
-
     class InkCat {
       constructor() {
         this.x = initialBaseX;
-        this.y = height / 2;
+        this.y = getBaseY();
         this.scale = getCatScale();
         this.pawX = this.x;
         this.pawY = this.y + CAT.pawRestY * this.scale;
