@@ -257,6 +257,38 @@ const InkCanvas = ({ isHome }) => {
       }
     }
 
+    /** Slow drifting dust droplet that keeps the home background alive */
+    class AmbientSpeck {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.2;
+        this.vy = -(Math.random() * 0.18 + 0.06);
+        this.size = Math.random() * 1.6 + 0.8;
+        this.alpha = Math.random() * 0.1 + 0.05;
+        this.phase = Math.random() * Math.PI * 2;
+      }
+
+      update(dt) {
+        this.x += (this.vx + Math.sin(time * 0.004 + this.phase) * 0.06) * dt;
+        this.y += this.vy * dt;
+        if (this.y < -12) { this.y = height + 12; this.x = Math.random() * width; }
+        if (this.x < -12) this.x = width + 12;
+        if (this.x > width + 12) this.x = -12;
+      }
+
+      draw(c) {
+        c.fillStyle = `rgba(255, 255, 255, ${this.alpha})`;
+        c.beginPath();
+        c.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    // Density scales with viewport area; fewer on phones, more on big screens
+    const speckCount = Math.max(6, Math.min(14, Math.round((width * height) / 90000)));
+    const specks = Array.from({ length: speckCount }, () => new AmbientSpeck());
+
     const cat = new InkCat();
     // Constant gap below the cat's visual bottom so the hint never drifts with viewport size
     const hintOffset = () => (CAT.bodyY + CAT.bodyRadiusY) * cat.scale + 24;
@@ -332,6 +364,11 @@ const InkCanvas = ({ isHome }) => {
       lastFrameTime = now;
       time += dt;
       ctx.clearRect(0, 0, width, height);
+
+      specks.forEach(s => {
+        s.update(dt);
+        s.draw(ctx);
+      });
 
       cat.update(dt);
       cat.draw(ctx);
