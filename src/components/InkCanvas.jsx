@@ -377,7 +377,7 @@ const InkCanvas = ({ isHome }) => {
         }}
       />
       {!hasClicked && isHome && (
-        <div ref={hintRef} style={{
+        <div ref={hintRef} className="hint-fixed" style={{
           position: 'fixed',
           transform: 'translate(-50%, -50%)',
           zIndex: 10,
