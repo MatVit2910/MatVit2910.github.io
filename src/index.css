@@ -463,11 +463,11 @@ a:hover, button:hover {
 }
 
 .hero-content {
-  max-width: clamp(320px, 60vw, 700px);
+  max-width: clamp(300px, 48vw, 680px);
   margin-right: auto;
   margin-left: 0;
   text-align: left;
-  /* Keep the hero text clear of the ink-droplet canvas on the right */
+  /* keep the hero text clear of the ink-droplet canvas on the right */
   pointer-events: none;
 }
 
@@ -605,26 +605,6 @@ a:hover, button:hover {
 }
 
 /* ===== Tooltip ===== */
-
-/* Inline tap affordance for stacked (mobile) layouts: the floating hint
-   would land on the action buttons there, so this caption replaces it. */
-.hint-inline {
-  display: none;
-  margin-top: 1.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  opacity: 0.75;
-}
-
-@media (max-width: 768px) {
-  .hint-inline {
-    display: block;
-  }
-  .hint-fixed {
-    display: none;
-  }
-}
 
 .tooltip-wrapper {
   position: relative;

@@ -1,9 +1,7 @@
 import { Mail, FileText } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
-import { useState } from 'react';
 
 const Hero = () => {
-  const [isTouchDevice] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   return (
     <section className="hero-section">
       <div className="container hero-container">
@@ -37,12 +35,6 @@ const Hero = () => {
               <LinkedinIcon size={18} /> LinkedIn
             </a>
           </div>
-
-          {/* Stacked layouts hide the floating hint (it would overlap the
-              buttons); this in-flow caption takes its place on mobile. */}
-          <p className="hint-inline">
-            {isTouchDevice ? '[ Tap anywhere to interact ]' : '[ Click anywhere to interact ]'}
-          </p>
         </div>
       </div>
     </section>

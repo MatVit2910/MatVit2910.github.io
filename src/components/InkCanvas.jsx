@@ -1,15 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
 
+const MOBILE_BREAKPOINT = 768;
+
+// measures the hero text and buttons box so the cat and hint stay clear
+const measureHeroBounds = () => {
+  const heroContent = document.querySelector('.hero-content');
+  if (!heroContent) return null;
+  const contentRect = heroContent.getBoundingClientRect();
+  const actions = heroContent.querySelector('.hero-actions');
+  const actionsRect = actions ? actions.getBoundingClientRect() : contentRect;
+  return {
+    left: Math.min(contentRect.left, actionsRect.left),
+    right: Math.max(contentRect.right, actionsRect.right),
+    top: Math.min(contentRect.top, actionsRect.top),
+    bottom: Math.max(contentRect.bottom, actionsRect.bottom),
+  };
+};
+
 const InkCanvas = ({ isHome }) => {
   const canvasRef = useRef(null);
   const hintRef = useRef(null);
   const isHomeRef = useRef(isHome);
+  const heroBoundsRef = useRef(null);
   const [hasClicked, setHasClicked] = useState(false);
-  // Touch/coarse-pointer devices get "Tap" instead of "Click" in the hint text.
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= MOBILE_BREAKPOINT);
+  // touch devices get "tap" instead of "click" in the desktop hint text
   const [isTouchDevice] = useState(() => window.matchMedia('(pointer: coarse)').matches);
 
   useEffect(() => {
     isHomeRef.current = isHome;
+    if (!isHome) {
+      heroBoundsRef.current = null;
+      return;
+    }
+    const frameId = requestAnimationFrame(() => {
+      heroBoundsRef.current = measureHeroBounds();
+    });
+    return () => cancelAnimationFrame(frameId);
   }, [isHome]);
 
   useEffect(() => {
@@ -48,14 +75,31 @@ const InkCanvas = ({ isHome }) => {
       visualCenterY: 60,
     };
 
-    const getBaseX = () => isHomeRef.current ? (width < 768 ? width * 0.5 : width * 0.75) : width * 0.5;
-    // Center the cat's visual mass (not its anchor); mobile keeps the
-    // low peek position between the paragraph and the buttons
-    const getBaseY = () => (isHomeRef.current && width < 768)
+    // cat grows on larger viewports so big screens don't feel empty
+    const getCatScale = () => width <= MOBILE_BREAKPOINT ? 1 : Math.min(1.8, Math.max(1, Math.min(width, height) / 700));
+    const getBaseX = () => {
+      if (!isHomeRef.current || width <= MOBILE_BREAKPOINT) return width * 0.5;
+      const defaultX = width * 0.75;
+      const heroBounds = heroBoundsRef.current;
+      if (!heroBounds) return defaultX;
+      const horizontalReach = 90 * getCatScale();
+      const minCatX = heroBounds.right + 20 + horizontalReach;
+      const maxCatX = width - horizontalReach;
+      return Math.min(maxCatX, Math.max(defaultX, minCatX));
+    };
+    // center the cat's visual mass; mobile keeps the low peek position
+    const getBaseY = () => (isHomeRef.current && width <= MOBILE_BREAKPOINT)
       ? height * 0.72
       : height / 2 - CAT.visualCenterY * getCatScale();
-    // Cat grows on larger viewports so big screens don't feel empty
-    const getCatScale = () => width < 768 ? 1 : Math.min(1.8, Math.max(1, Math.min(width, height) / 700));
+
+    heroBoundsRef.current = measureHeroBounds();
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (isHomeRef.current) {
+          heroBoundsRef.current = measureHeroBounds();
+        }
+      });
+    }
 
     const initialBaseX = getBaseX();
     let mouseX = initialBaseX;
@@ -280,18 +324,23 @@ const InkCanvas = ({ isHome }) => {
       }
     };
 
-    /** Burst the hint text with an ink splatter animation */
+    // triggers the hint ink splatter animation when visible
     const burstHintText = () => {
       if (!hintRef.current) return;
+      if (hintRef.current.style.visibility === 'hidden') {
+        setHasClicked(true);
+        return;
+      }
       const innerText = hintRef.current.querySelector('.hint-inner');
       if (!innerText || innerText.classList.contains('droplet-burst-animation')) return;
 
       innerText.classList.add('droplet-burst-animation');
       setTimeout(() => setHasClicked(true), 350);
       
-      const textY = cat.y + hintOffset();
+      const textX = parseFloat(hintRef.current.style.left) || cat.x;
+      const textY = parseFloat(hintRef.current.style.top) || cat.y + hintOffset();
       for (let i = 0; i < 30; i++) {
-        const drop = new InkDrop(cat.x, textY, 0, 0);
+        const drop = new InkDrop(textX, textY, 0, 0);
         drop.size = Math.random() * 3 + 1.5;
         drop.opacity = 1;
         drop.vx *= 1.8;
@@ -317,8 +366,16 @@ const InkCanvas = ({ isHome }) => {
       }
     };
 
+    const handleLayoutShift = () => {
+      if (isHomeRef.current) {
+        heroBoundsRef.current = measureHeroBounds();
+      }
+    };
+
     const handleResize = () => {
       applyCanvasSize();
+      setIsMobile(window.innerWidth <= MOBILE_BREAKPOINT);
+      heroBoundsRef.current = measureHeroBounds();
       cat.scale = getCatScale();
       cat.x = getBaseX();
       cat.y = getBaseY();
@@ -329,6 +386,8 @@ const InkCanvas = ({ isHome }) => {
     window.addEventListener('click', handleClick);
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', handleLayoutShift, { passive: true });
+    window.addEventListener('animationend', handleLayoutShift);
 
     let lastFrameTime = performance.now();
 
@@ -350,8 +409,54 @@ const InkCanvas = ({ isHome }) => {
       });
       
       if (hintRef.current) {
-        hintRef.current.style.left = `${cat.x}px`;
-        hintRef.current.style.top = `${Math.min(cat.y + hintOffset(), height - 20)}px`;
+        const hintElement = hintRef.current;
+        const hintWidth = hintElement.offsetWidth;
+        const hintHeight = hintElement.offsetHeight;
+        const heroBounds = heroBoundsRef.current;
+        const edgeMargin = 16;
+        const heroClearance = 20;
+        const mobileBottomMargin = 24;
+
+        if (width <= MOBILE_BREAKPOINT) {
+          const targetX = cat.x;
+          const targetY = cat.y + hintOffset();
+          const halfWidth = hintWidth / 2;
+          const halfHeight = hintHeight / 2;
+          const fitsHorizontal =
+            targetX - halfWidth >= edgeMargin &&
+            targetX + halfWidth <= width - edgeMargin;
+          const fitsBottom = targetY + halfHeight <= height - mobileBottomMargin;
+          const clearsHero =
+            !heroBounds ||
+            targetY - halfHeight >= heroBounds.bottom + heroClearance ||
+            targetX + halfWidth <= heroBounds.left - heroClearance ||
+            targetX - halfWidth >= heroBounds.right + heroClearance;
+
+          if (hintWidth > 0 && fitsHorizontal && fitsBottom && clearsHero) {
+            hintElement.style.left = `${targetX}px`;
+            hintElement.style.top = `${targetY}px`;
+            hintElement.style.visibility = 'visible';
+          } else {
+            hintElement.style.visibility = 'hidden';
+          }
+        } else {
+          const halfWidth = hintWidth / 2;
+          const halfHeight = hintHeight / 2;
+          const minCenterX = heroBounds
+            ? heroBounds.right + heroClearance + halfWidth
+            : edgeMargin + halfWidth;
+          const maxCenterX = width - edgeMargin - halfWidth;
+
+          if (hintWidth > 0 && minCenterX <= maxCenterX) {
+            const clampedX = Math.min(Math.max(cat.x, minCenterX), maxCenterX);
+            const targetY = Math.min(cat.y + hintOffset(), height - edgeMargin - halfHeight);
+            hintElement.style.left = `${clampedX}px`;
+            hintElement.style.top = `${targetY}px`;
+            hintElement.style.visibility = 'visible';
+          } else {
+            hintElement.style.visibility = 'hidden';
+          }
+        }
       }
       
       animationFrameId = requestAnimationFrame(animate);
@@ -365,6 +470,8 @@ const InkCanvas = ({ isHome }) => {
       window.removeEventListener('click', handleClick);
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleLayoutShift);
+      window.removeEventListener('animationend', handleLayoutShift);
       cancelAnimationFrame(animationFrameId);
     };
   }, []);
@@ -396,7 +503,9 @@ const InkCanvas = ({ isHome }) => {
             fontSize: 'clamp(0.8rem, 2vw, 1rem)',
             whiteSpace: 'nowrap'
           }}>
-            {isTouchDevice ? '[ Tap anywhere to interact ]' : '[ Click anywhere to interact ]'}
+            {isMobile
+              ? '[ Tap ]'
+              : (isTouchDevice ? '[ Tap anywhere to interact ]' : '[ Click anywhere to interact ]')}
           </div>
         </div>
       )}
