@@ -448,41 +448,12 @@ a:hover, button:hover {
 /* ===== Hero Section ===== */
 
 .hero-section {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   min-height: calc(100vh - 12rem);
   min-height: calc(100dvh - 12rem);
   border-bottom: none;
-}
-
-/* Soft glow anchoring the cat's side of the hero so it doesn't read as empty */
-.hero-section::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 55% 45% at 74% 46%, rgba(255, 255, 255, 0.055), transparent 70%);
-  pointer-events: none;
-}
-
-/* Thin hand-drawn frame around the hero (top inset clears the fixed navbar) */
-.hero-section::after {
-  content: '';
-  position: absolute;
-  inset: 90px 24px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  filter: url(#rough-edge);
-  pointer-events: none;
-}
-
-@media (max-width: 768px) {
-  .hero-section::before {
-    background: radial-gradient(ellipse 85% 40% at 50% 68%, rgba(255, 255, 255, 0.05), transparent 70%);
-  }
-  .hero-section::after {
-    inset: 90px 12px 12px;
-  }
 }
 
 .hero-container {
